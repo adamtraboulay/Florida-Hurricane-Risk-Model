@@ -1,2 +1,12 @@
 # macOS folder metadata
 .DS_Store
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Raw downloads (see data/raw/SOURCES.md)
+data/raw/*
+!data/raw/SOURCES.md
