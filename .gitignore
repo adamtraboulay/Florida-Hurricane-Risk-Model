@@ -10,3 +10,6 @@ __pycache__/
 # Raw downloads (see data/raw/SOURCES.md)
 data/raw/*
 !data/raw/SOURCES.md
+
+# Local secrets
+.env

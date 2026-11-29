@@ -1,0 +1,29 @@
+# Local PostgreSQL + PostGIS for the hurricane loss model.
+# Start: docker compose up -d     Stop: docker compose down
+# Data persists in the named volume "pgdata" (remove with: docker compose down -v)
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    # The official postgis images are built for amd64; Docker Desktop runs them
+    # on Apple Silicon through emulation. Stated explicitly to avoid a pull warning.
+    platform: linux/amd64
+    container_name: flrisk-db
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once, the first time the volume is initialised.
+      - ./db/init/001_enable_postgis.sql:/docker-entrypoint-initdb.d/20_enable_postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
