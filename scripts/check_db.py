@@ -1,10 +1,3 @@
-"""Step 2 check: connect to PostgreSQL from Python and confirm PostGIS is enabled.
-
-Usage:
-    docker compose up -d
-    .venv/bin/python scripts/check_db.py
-"""
-
 import os
 import sys
 from pathlib import Path
@@ -30,8 +23,6 @@ def get_engine():
 def main() -> int:
     engine = get_engine()
     with engine.begin() as conn:
-        # Idempotent: also done by db/init on first start, repeated here so the
-        # check works against any database, not only the Docker one.
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
         pg = conn.execute(text("SHOW server_version")).scalar_one()
         postgis = conn.execute(text("SELECT PostGIS_Version()")).scalar_one()
