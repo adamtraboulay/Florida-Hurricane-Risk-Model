@@ -13,3 +13,6 @@ data/raw/*
 
 # Local secrets
 .env
+
+#  Docs
+docs/
