@@ -9,6 +9,7 @@ __pycache__/
 
 # Raw downloads (see data/raw/SOURCES.md)
 data/raw/*
+data/processed/*
 !data/raw/SOURCES.md
 
 # Local secrets
