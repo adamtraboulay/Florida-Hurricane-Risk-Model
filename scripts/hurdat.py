@@ -27,13 +27,13 @@ def parse_latlon(value: str) -> float:
 def parse_hurdat2(path) -> pd.DataFrame:
     rows = []
     storm_id = name = None
-    expected = {}  
+    expected = {}
 
     with open(path) as f:
         for line_no, line in enumerate(f, start=1):
-            line = line.strip().rstrip(",")  
+            line = line.strip().rstrip(",")
             if not line:
-                continue  
+                continue
             fields = [x.strip() for x in line.split(",")]
 
             if fields[0][:2].isalpha():
@@ -48,7 +48,9 @@ def parse_hurdat2(path) -> pd.DataFrame:
 
     df = pd.DataFrame(rows)
 
-    df["time_utc"] = pd.to_datetime(df["date"] + df["time"], format="%Y%m%d%H%M", utc=True)
+    df["time_utc"] = pd.to_datetime(
+        df["date"] + df["time"], format="%Y%m%d%H%M", utc=True
+    )
     df["lat"] = df["lat"].map(parse_latlon)
     df["lon"] = df["lon"].map(parse_latlon)
 
@@ -56,11 +58,21 @@ def parse_hurdat2(path) -> pd.DataFrame:
         df[col] = pd.to_numeric(df[col]).astype(float)
         df.loc[df[col] < 0, col] = np.nan
     counts = df.groupby("storm_id").size()
-    bad = {s: (n, counts.get(s, 0)) for s, n in expected.items() if counts.get(s, 0) != n}
+    bad = {
+        s: (n, counts.get(s, 0)) for s, n in expected.items() if counts.get(s, 0) != n
+    }
     if bad:
         raise ValueError(f"Row count mismatch (expected, got): {bad}")
-    
-    cols = ["storm_id", "name", "time_utc", "record_id", "status", "lat", "lon"] + NUMERIC_COLS
+
+    cols = [
+        "storm_id",
+        "name",
+        "time_utc",
+        "record_id",
+        "status",
+        "lat",
+        "lon",
+    ] + NUMERIC_COLS
     return df[cols]
 
 

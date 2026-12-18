@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import geopandas as gpd
 from shapely.geometry import Point
 
@@ -10,6 +11,7 @@ def load_county():
     bay = counties[counties["GEOID"] == "12005"]
     bay = bay.to_crs(epsg=4326)
     return bay
+
 
 if __name__ == "__main__":
     bay = load_county()
