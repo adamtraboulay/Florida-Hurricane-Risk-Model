@@ -66,8 +66,8 @@ Later versions extend this to a historical event catalog, simulated annual losse
 ## Method (v1)
 
 1. Michael's 6-hourly HURDAT2 track is interpolated to 30-minute steps (position and radii, linear in time).
-2. At each step, the 34, 50 and 64 kt footprints are built from four quarter-circles, one per quadrant, using the reported radii (nautical miles × 1852 = meters) in UTM 16N. A radius of 0 adds no area; a missing radius is left out.
-3. Each property is assigned the strongest threshold whose footprint contained it at any step, so it is counted once per storm.
+2. At each step, the 34, 50 and 64 kt footprints are built from four quarter-circles, one per quadrant, using the reported radii (nautical miles × 1852 = meters) in UTM 16N. A radius of 0 adds no area. A missing radius is left out, and no radius is interpolated across a missing observation.
+3. Each property is assigned the strongest threshold whose footprint contained it (or touched its edge) at any step, so it is counted once per storm.
 
 ### Illustrative damage curve
 
@@ -108,10 +108,11 @@ Wind only: surge is excluded, so these are not comparable to reported losses for
 python -m venv .venv
 .venv/bin/python -m pip install -r requirements-lock.txt
 .venv/bin/python scripts/loss.py
+cp .env.example .env
 docker compose up -d
 .venv/bin/python scripts/load_db.py
 .venv/bin/python -m pytest tests
 ```
 
-Download the two data files listed in `data/raw/SOURCES.md` into `data/raw/` first. `load_db.py` writes the `counties`, `track_points`, `footprints`, `properties` and `losses` tables to PostGIS, then recomputes each property's wind band and the total payout in SQL to confirm they match Python. Outputs go to `data/processed/`: `michael_losses.csv` and `michael_loss_map.png`.
+Download the two data files listed in `data/raw/SOURCES.md` into `data/raw/` first. `load_db.py` writes the `counties`, `track_points`, `footprints`, `damage_curve`, `properties` and `losses` tables to PostGIS in one transaction. It then recomputes every property's wind band, gross damage and insured payout in SQL from the footprints, damage curve and policy terms, and fails if any property disagrees with Python. Outputs go to `data/processed/`: `michael_losses.csv` and `michael_loss_map.png`.
 

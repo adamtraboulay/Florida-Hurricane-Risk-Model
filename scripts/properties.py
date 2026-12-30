@@ -32,6 +32,7 @@ def make_properties(seed=42):
 
 if __name__ == "__main__":
     df = make_properties()
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_PATH, index=False)
     print(df.head())
     print("rows:", len(df))

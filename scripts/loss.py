@@ -28,12 +28,13 @@ def insured_payout(gross, deductible, limit):
 
 
 def strongest_band(props_utm, footprints):
-    hits = gpd.sjoin(props_utm, footprints, predicate="within")
+    hits = gpd.sjoin(props_utm, footprints, predicate="intersects")
     band = hits.groupby("property_id")["threshold_kt"].max()
     return props_utm["property_id"].map(band).fillna(0).astype(int)
 
 
-def run():
+def run(plot=True):
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     bay = load_county()
     props = make_properties()
     track = parse_hurdat2(HURDAT_PATH)
@@ -57,8 +58,9 @@ def run():
     print(f"Total gross damage:   ${results['gross_damage'].sum():,.0f}")
     print(f"Total insured payout: ${results['insured_payout'].sum():,.0f}")
 
-    plot_map(bay, track, footprints, results)
-    return results
+    if plot:
+        plot_map(bay, track, footprints, results)
+    return results, footprints, track
 
 
 def plot_map(bay, track, footprints, results):
@@ -66,6 +68,8 @@ def plot_map(bay, track, footprints, results):
     colors = {34: "#fde68a", 50: "#f59e0b", 64: "#b91c1c"}
     swaths = footprints.dissolve(by="threshold_kt").to_crs("EPSG:4326")
     for kt, color in colors.items():
+        if kt not in swaths.index:
+            continue
         swaths.loc[[kt]].plot(ax=ax, color=color, alpha=0.6, label=f"{kt}+ kt swath")
     bay.boundary.plot(ax=ax, color="black", linewidth=1.2)
     ax.plot(track["lon"], track["lat"], color="black", marker="o", markersize=3)

@@ -16,8 +16,9 @@ def interpolate_track(track, step="30min"):
     full = numeric.reindex(numeric.index.union(times))
     full = full.interpolate(method="time", limit_area="inside")
     for col in numeric.columns:
-        missing = numeric[col].isna().reindex(full.index).ffill()
-        full.loc[missing.astype(bool), col] = np.nan
+        missing = numeric[col].isna().astype(float).reindex(full.index)
+        unsupported = (missing.ffill() == 1) | (missing.bfill() == 1)
+        full.loc[unsupported, col] = np.nan
     return full.rename_axis("time_utc").reset_index()
 
 
@@ -47,4 +48,5 @@ def build_footprints(track):
                         "geometry": gpd.GeoSeries(sectors).union_all(),
                     }
                 )
-    return gpd.GeoDataFrame(rows, geometry="geometry", crs=UTM)
+    columns = ["time_utc", "threshold_kt", "geometry"]
+    return gpd.GeoDataFrame(rows, columns=columns, geometry="geometry", crs=UTM)
