@@ -106,8 +106,10 @@ Wind only: surge is excluded, so these are not comparable to reported losses for
 python -m venv .venv
 .venv/bin/python -m pip install -r requirements-lock.txt
 .venv/bin/python scripts/loss.py
+docker compose up -d
+.venv/bin/python scripts/load_db.py
 .venv/bin/python -m pytest tests
 ```
 
-Download the two data files listed in `data/raw/SOURCES.md` into `data/raw/` first. Outputs go to `data/processed/`: `michael_losses.csv` and `michael_loss_map.png`.
+Download the two data files listed in `data/raw/SOURCES.md` into `data/raw/` first. `load_db.py` writes the `counties`, `track_points`, `footprints`, `properties` and `losses` tables to PostGIS, then recomputes each property's wind band and the total payout in SQL to confirm they match Python. Outputs go to `data/processed/`: `michael_losses.csv` and `michael_loss_map.png`.
 
