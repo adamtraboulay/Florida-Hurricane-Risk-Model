@@ -88,6 +88,8 @@ Not calibrated to claims data.
 
 ## Results (v1)
 
+![Michael loss map](images/michael_loss_map.png)
+
 | Wind band | Properties |
 |---|---|
 | 50–63 kt | 12 |
