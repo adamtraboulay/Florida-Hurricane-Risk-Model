@@ -1,23 +1,8 @@
-import os
 import sys
-from pathlib import Path
 
-from dotenv import load_dotenv
-from sqlalchemy import URL, create_engine, text
+from sqlalchemy import text
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-
-
-def get_engine():
-    url = URL.create(
-        "postgresql+psycopg",
-        username=os.environ["POSTGRES_USER"],
-        password=os.environ["POSTGRES_PASSWORD"],
-        host=os.environ.get("POSTGRES_HOST", "localhost"),
-        port=int(os.environ.get("POSTGRES_PORT", 5432)),
-        database=os.environ["POSTGRES_DB"],
-    )
-    return create_engine(url)
+from flrisk.database import get_engine
 
 
 def main() -> int:

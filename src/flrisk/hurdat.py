@@ -1,7 +1,7 @@
-import sys
-
 import numpy as np
 import pandas as pd
+
+from flrisk.paths import HURDAT_PATH
 
 RADII_COLS = [f"r{kt}_{q}" for kt in (34, 50, 64) for q in ("ne", "se", "sw", "nw")]
 
@@ -76,11 +76,6 @@ def parse_hurdat2(path) -> pd.DataFrame:
     return df[cols]
 
 
-if __name__ == "__main__":
-    path = sys.argv[1]
-    df = parse_hurdat2(path)
-    if len(sys.argv) > 2:
-        df = df[df["storm_id"] == sys.argv[2]]
-    pd.set_option("display.width", 250, "display.max_columns", 30)
-    print(df.shape)
-    print(df.to_string(index=False))
+def load_storm(storm_id, path=HURDAT_PATH):
+    track = parse_hurdat2(path)
+    return track[track["storm_id"] == storm_id].reset_index(drop=True)

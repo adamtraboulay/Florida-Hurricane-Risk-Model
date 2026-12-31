@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: flrisk
+Version: 0.1.0
+Summary: Hurricane wind loss model for a synthetic Florida portfolio
+Requires-Python: >=3.11
