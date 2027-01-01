@@ -13,7 +13,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["scripts"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I"]

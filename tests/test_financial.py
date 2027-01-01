@@ -1,11 +1,7 @@
-import sys
-from pathlib import Path
-
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
-from loss import DAMAGE_CURVE, insured_payout  # noqa: E402
+from flrisk.financial import insured_payout
+from flrisk.vulnerability import DAMAGE_CURVE
 
 
 def test_build_guide_example():

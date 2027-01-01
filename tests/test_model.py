@@ -1,16 +1,12 @@
-import sys
-from pathlib import Path
-
-import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
-from footprints import UTM, build_footprints, interpolate_track  # noqa: E402
-from hurdat import parse_hurdat2  # noqa: E402
-from loss import HURDAT_PATH, run, strongest_band  # noqa: E402
+from flrisk.event import event_losses, strongest_band
+from flrisk.exposure import load_county, make_properties, to_points
+from flrisk.footprints import UTM, build_footprints, interpolate_track
+from flrisk.hurdat import load_storm, parse_hurdat2
+from flrisk.paths import COUNTY_PATH, HURDAT_PATH
 
 RADII = [f"r{kt}_{q}" for kt in (34, 50, 64) for q in ("ne", "se", "sw", "nw")]
 
@@ -37,9 +33,7 @@ def properties_at(points_lonlat):
             "lat": [p[1] for p in points_lonlat],
         }
     )
-    return gpd.GeoDataFrame(
-        df, geometry=gpd.points_from_xy(df["lon"], df["lat"]), crs="EPSG:4326"
-    ).to_crs(UTM)
+    return to_points(df, UTM)
 
 
 def test_no_interpolation_across_missing_radii():
@@ -91,9 +85,13 @@ def test_row_count_mismatch_raises(tmp_path):
         parse_hurdat2(path)
 
 
-@pytest.mark.skipif(not HURDAT_PATH.exists(), reason="HURDAT2 file not downloaded")
+@pytest.mark.skipif(
+    not (HURDAT_PATH.exists() and COUNTY_PATH.exists()),
+    reason="source data not downloaded",
+)
 def test_michael_regression():
-    results, _, _ = run(plot=False)
+    properties = make_properties(load_county())
+    results, _ = event_losses(load_storm("AL142018"), properties)
     assert len(results) == 100
     assert results["property_id"].is_unique
     assert (results["threshold_kt"] == 64).sum() == 88
